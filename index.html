@@ -91,6 +91,13 @@
   .zc .zb{position:relative;height:var(--bh);background:#dcdfe4;margin:0 1px;display:flex;align-items:flex-end}
   .zc .zb i{display:block;width:100%;transition:height .3s}
   .zc .zv{text-align:center;font-weight:800;font-size:var(--fv,14px);letter-spacing:-.5px;padding:6px 0;background:#fff;border-top:2px solid #111;border-right:1px solid #e3e6ea;white-space:nowrap;overflow:hidden}
+  .rtitle{margin:0 0 18px;text-align:center;font-size:46px;font-weight:800}
+  .rtab{width:100%;max-width:1300px;margin:0 auto;border-collapse:collapse;background:#fff;border:3px solid #111;font-size:30px}
+  .rtab th{background:#111;color:#fff;font-size:28px;padding:14px 18px;text-align:center;border:1px solid #333;position:static}
+  .rtab td{padding:14px 18px;text-align:center;border:1px solid #c9ced8;font-weight:700}
+  .rtab td.zn{font-weight:800;letter-spacing:.5px}
+  .rtab td.sim{font-size:42px;font-weight:900}
+  .rnote{max-width:1300px;margin:16px auto 0;font-size:20px;color:var(--ink);text-align:center}
   .zempty{padding:24px;text-align:center;color:var(--muted)}
   .otitle{margin:0 0 14px;text-align:center;font-size:46px;font-weight:800;color:var(--ink);letter-spacing:.5px;line-height:1.1}
   .oempty{padding:24px;text-align:center;color:var(--muted)}
@@ -108,6 +115,7 @@
   <nav style="margin-left:0">
     <button data-view="resumen" class="active">Resumen</button>
     <button data-view="operativa">Operativa</button>
+    <button data-view="reglas">Reglas</button>
     <button data-view="carga">Carga de archivos</button>
   </nav>
 </header>
@@ -116,6 +124,11 @@
   <!-- ===== RESUMEN ===== -->
   <section id="v-resumen" class="view active">
     <div id="resumenBody"></div>
+  </section>
+
+  <!-- ===== REGLAS ===== -->
+  <section id="v-reglas" class="view">
+    <div id="reglasBody"></div>
   </section>
 
   <!-- ===== OPERATIVA ===== -->
@@ -345,7 +358,7 @@ let LOC=store.get("cpp_loc"), AG=store.get("cpp_ag");
 // ---- navegación
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 function showView(v){document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===v));
-  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="v-"+v));document.body.classList.toggle("wide",v==="operativa");if(v==="resumen")render();if(v==="operativa")renderOper();}
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="v-"+v));document.body.classList.toggle("wide",v==="operativa"||v==="reglas");if(v==="resumen")render();if(v==="operativa")renderOper();if(v==="reglas")renderReglas();}
 
 // ---- carga
 const KINDS={
@@ -540,14 +553,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM();});
 let FILT=store.get("cpp_filt")||{ok:true,warn:true,bad:true};
 // a..b = rango de pasillos (número). noPtw = siempre rojo (no se puede abastecer)
 const ZONAS=[
-  {z:"PROHIBIDO PTW",t:"NO HACER PTW",r:[[0,2]],noPtw:true,c1:"#000",f1:"#fff",c2:"#000",f2:"#fff",b:"#000"},
-  {z:"ZONE 01",t:"SAVAGE",r:[[3,9]],c1:"#ffccff",f1:"#000",c2:"#ff66ff",f2:"#000",b:"#ff66ff"},
-  {z:"ZONE 02",t:"YITTY / SCRUBS",r:[[10,11]],c1:"#e2efda",f1:"#000",c2:"#00b050",f2:"#000",b:"#00b050"},
-  {z:"ZONE 03",t:"MEN",r:[[12,18]],c1:"#fcd5b4",f1:"#000",c2:"#f8b07a",f2:"#000",b:"#f4914a"},
-  {z:"ZONE 04",t:"TRANSFER",r:[[19,24]],c1:"#bfbfbf",f1:"#000",c2:"#a6a6a6",f2:"#000",b:"#555"},
-  {z:"ZONE 05",t:"WOMEN",r:[[25,37]],c1:"#ffffcc",f1:"#000",c2:"#ffff00",f2:"#000",b:"#d00000"},
-  {z:"ZONE 06",t:"SUPER BIGS",r:[[38,39]],c1:"#c6dbf0",f1:"#000",c2:"#9bc2e6",f2:"#000",b:"#5b9bd5"},
-  {z:"PROHIBIDO PTW",t:"NO HACER PTW",r:[[40,99]],noPtw:true,c1:"#000",f1:"#fff",c2:"#000",f2:"#fff",b:"#000"},
+  {z:"PROHIBIDO PTW",t:"NO HACER PTW",n:"—",sim:"—",rango:"A00 al A02",r:[[0,2]],noPtw:true,c1:"#000",f1:"#fff",c2:"#000",f2:"#fff",b:"#000"},
+  {z:"ZONE 01",t:"SAVAGE",n:"01",sim:"S",nom:"Savage",rango:"A03 al A09",r:[[3,9]],c1:"#ffccff",f1:"#000",c2:"#ff66ff",f2:"#000",b:"#ff66ff"},
+  {z:"ZONE 02",t:"YITTY / SCRUBS",n:"02",sim:"Y",nom:"Yitty / Scrubs",rango:"A10 y A11",r:[[10,11]],c1:"#e2efda",f1:"#000",c2:"#00b050",f2:"#000",b:"#00b050"},
+  {z:"ZONE 03",t:"MEN",n:"03",sim:"H",nom:"Men",rango:"A12 al A18",r:[[12,18]],c1:"#fcd5b4",f1:"#000",c2:"#f8b07a",f2:"#000",b:"#f4914a"},
+  {z:"ZONE 04",t:"TRANSFER",n:"04",sim:"X",nom:"Transfers",rango:"A19 al A24",r:[[19,24]],c1:"#bfbfbf",f1:"#000",c2:"#a6a6a6",f2:"#000",b:"#555"},
+  {z:"ZONE 05",t:"WOMEN",n:"05",sim:"M",nom:"Women",rango:"A25 al A37",r:[[25,37]],c1:"#ffffcc",f1:"#000",c2:"#ffff00",f2:"#000",b:"#d00000"},
+  {z:"ZONE 06",t:"SUPER BIGS",n:"06",sim:"B",nom:"Super Bigs",rango:"A38 y A39",r:[[38,39]],c1:"#c6dbf0",f1:"#000",c2:"#9bc2e6",f2:"#000",b:"#5b9bd5"},
+  {z:"PROHIBIDO PTW",t:"NO HACER PTW",n:"—",sim:"—",rango:"A40 al A48",r:[[40,99]],noPtw:true,c1:"#000",f1:"#fff",c2:"#000",f2:"#fff",b:"#000"},
 ];
 const zonaDe=n=>ZONAS.find(z=>z.r.some(([a,b])=>n>=a&&n<=b));
 function renderOper(){
@@ -595,6 +608,22 @@ function renderOper(){
   apply();
 }
 window.addEventListener("resize",()=>{if(document.getElementById("v-operativa").classList.contains("active"))renderOper();});
+
+// ---- vista reglas (zonificación)
+function renderReglas(){
+  const zonas=ZONAS.filter(z=>!z.noPtw), np=ZONAS.filter(z=>z.noPtw), z0=np[0];
+  const fila=(z,nom,rango)=>`<tr>
+      <td class="zn" style="background:${z.c2};color:${z.f2}">${nom}</td>
+      <td style="background:${z.c1};color:${z.f1}">${z.n}</td>
+      <td class="sim" style="background:${z.c1};color:${z.f1}">${z.sim}</td>
+      <td>${rango}</td></tr>`;
+  document.getElementById("reglasBody").innerHTML=`<h1 class="rtitle">Reglas de zonificación</h1>
+    <table class="rtab"><thead><tr><th>Zona</th><th>Zone</th><th>Símbolo</th><th>Pasillos</th></tr></thead><tbody>
+      ${zonas.map(z=>fila(z,z.nom,z.rango)).join("")}
+      ${z0?fila(z0,"No hacer PTW",np.map(z=>z.rango).join(" y ")):""}
+    </tbody></table>
+    <p class="rnote">Los pasillos <b>No hacer PTW</b> siempre se muestran en rojo en la vista Operativa: no se puede abastecer en esas ubicaciones.</p>`;
+}
 
 render();
 </script>
