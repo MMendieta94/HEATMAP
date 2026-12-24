@@ -2,566 +2,601 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gender por Caja · TIJ2</title>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script>if(typeof XLSX==='undefined'){document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>');}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capacidad por Pasillo · TIJ2</title>
 <style>
-  :root{--bg:#f4f5f7;--card:#fff;--ink:#1d1f23;--mut:#6b7280;--line:#e3e5e8;--women:#ffccff;--women-ink:#6b1f6b;--men:#cfe3ff;--men-ink:#123c73;--warn:#fff4d6;--warn-ink:#7a5300;--ok:#16a34a;--bad:#dc2626;--green:#0f7a3d}
+  :root{
+    --bg:#f4f6f9; --card:#fff; --ink:#1d2433; --muted:#6b7385; --line:#e3e7ee;
+    --brand:#1f3a5f; --brand2:#2f6db5; --ok:#1e9e6a; --warn:#e0a100; --bad:#d64545;
+    --okbg:#e6f6ef; --warnbg:#fff5d9; --badbg:#fde8e8;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:Segoe UI,Calibri,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:#000;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
-  header h1{margin:0;font-size:20px;letter-spacing:.3px}
-  header small{color:#bbb}
-  main{max-width:1100px;margin:0 auto;padding:20px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
-  .card h2{margin:0 0 12px;font-size:15px;text-transform:uppercase;letter-spacing:.5px;color:#333}
-  .card h2 em{font-style:normal;text-transform:none;color:var(--green);font-family:Consolas,monospace;font-size:13px;margin-left:6px}
-  .btns{display:flex;gap:10px;flex-wrap:wrap}
-  button{font-family:inherit;font-size:14px;padding:10px 16px;border-radius:8px;border:1px solid #000;background:#000;color:#fff;cursor:pointer}
-  button.sec{background:#fff;color:#000;border-color:#c9cdd3}
-  button.drive{background:#e9f7ef;color:#0b4d27;border-color:#7cc49a;font-weight:600}
-  button.drive span{color:var(--green);font-weight:400;margin-left:8px}
-  button:disabled{opacity:.45;cursor:not-allowed}
-  .summary{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  .st{font-size:13px}
-  .st .t{font-weight:700;display:flex;align-items:center;gap:6px}
-  .dot{width:10px;height:10px;border-radius:50%;background:#cbd0d6;display:inline-block;flex:none}
-  .dot.on{background:var(--ok)}
-  .st .d{color:var(--mut);margin-top:3px;font-size:12px}
-  .links{display:flex;gap:16px;justify-content:flex-end;margin-top:8px;font-size:13px}
-  .links a{color:var(--green);cursor:pointer;text-decoration:none}
-  .links a:hover{text-decoration:underline}
-  .line{font-size:13px;color:var(--mut);margin-top:10px;font-family:Consolas,monospace}
-  .line.auto{display:flex;align-items:center;gap:6px;font-family:inherit;font-size:12px}
-  .line .err{color:var(--bad)}
-  details{margin-top:10px;font-size:13px}
-  details summary{cursor:pointer;color:#333;font-weight:600;user-select:none}
-  .cfg label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
-  .cfg input,.cfg select{width:100%;max-width:640px;font-family:Consolas,monospace;font-size:13px;padding:9px 10px;border:1px solid #c9cdd3;border-radius:6px}
-  .cfg select{width:auto;font-family:inherit}
-  .cfg button{margin-top:12px}
-  #fileList{margin-top:10px;font-size:12px;border-collapse:collapse;width:100%}
-  #fileList th{text-align:left;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:4px 6px}
-  #fileList td{padding:4px 6px;border-bottom:1px solid #f0f1f3}
-  #log{font-size:12px;color:var(--mut);margin-top:8px;max-height:140px;overflow:auto;white-space:pre-line}
-  .drop-hint{border:2px dashed transparent;border-radius:10px}
-  .drop-hint.over{border-color:#000;background:#fafafa}
-  .busy{display:none;margin-top:10px;font-size:13px;color:#333}
-  .busy.on{display:block}
-  .spinner{display:inline-block;width:13px;height:13px;border:2px solid #ccc;border-top-color:#000;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
-  @keyframes sp{to{transform:rotate(360deg)}}
-  .scanrow{display:flex;gap:10px;align-items:center}
-  .scanrow input{flex:1;font-size:22px;padding:12px 14px;border:2px solid #000;border-radius:8px;font-family:Consolas,monospace;text-transform:uppercase;min-width:0}
-  .scanrow input:disabled{border-color:#ccc;background:#f3f3f3}
-  .scanrow button{padding:14px 18px}
-  table.res{border-collapse:collapse;width:100%;max-width:760px;margin-top:14px;font-size:18px}
-  table.res th{background:#000;color:#fff;font-weight:700;padding:6px 10px;border:1px solid #000}
-  table.res td{border:1px solid #000;padding:6px 10px;text-align:center;font-family:Calibri,Arial,sans-serif}
-  td.g{font-weight:600;letter-spacing:.5px}
-  td.g.WOMEN{background:var(--women);color:var(--women-ink)}
-  td.g.MEN{background:var(--men);color:var(--men-ink)}
-  .msg{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:8px}
-  .msg.warn{background:var(--warn);color:var(--warn-ink)}
-  .manual{margin-top:14px;border:2px solid #f0b400;border-radius:10px;padding:14px;background:#fffbea}
-  .manual .lbl{font-size:20px;font-weight:800;color:#a06c00;letter-spacing:.5px;margin-bottom:8px}
-  .manual input{border-color:#f0b400}
-  .sub{font-size:12px;color:var(--mut);margin-top:6px}
-  table.hist{border-collapse:collapse;width:100%;font-size:13px}
-  table.hist th{background:#000;color:#fff;padding:6px 8px;text-align:left}
-  table.hist td{border-bottom:1px solid var(--line);padding:5px 8px}
-  table.hist td.g{text-align:center}
-  .tag{font-size:11px;padding:2px 6px;border-radius:4px;background:#eee;color:#444}
-  .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-  @media (max-width:900px){.chips{grid-template-columns:repeat(2,1fr)}}
-  td.cl{font-weight:700;font-size:1.05em}
-  td.zn.Z01{background:#f7a8f2;color:#000}
-  td.g.SAVAGE{background:#f7a8f2;color:#000}
-  td.g.YITTY\/SCRUBS,td.zn.Z02{background:#33cc33;color:#000}
-  td.zn.Z03{background:#ffc000;color:#000}
-  td.g.TRANSFERS,td.zn.Z04{background:#c9ced3;color:#000}
-  td.zn.Z05{background:#ffff00;color:#000}
-  td.g.SUPERBIGS,td.zn.Z06{background:#45b0e5;color:#000}
-  td.zn{font-weight:900;font-size:1.6em;letter-spacing:1px;line-height:1}
-  table.hist td.zn{font-size:1.1em;text-align:center}
-
-  td.cl.A{background:#ffe5e5;color:#d10000;font-size:2.2em;font-weight:900;line-height:1}
-  table.hist td.cl.A{font-size:1.6em}td.cl.B{background:#fff1c2;color:#6b4e00}td.cl.C{background:#ffe0cc;color:#7a3300}td.cl.D{background:#f8d7da;color:#7a1020}td.cl.NA{color:#999;font-weight:400}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--brand);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  header h1{font-size:19px;margin:0;font-weight:600}
+  header .sub{font-size:12px;opacity:.75}
+  nav{display:flex;gap:6px;margin-left:auto}
+  nav button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 16px;border-radius:6px;cursor:pointer;font-size:13px}
+  nav button.active{background:#fff;color:var(--brand);font-weight:600}
+  main{padding:20px 24px;max-width:1200px;margin:0 auto}
+  .view{display:none}.view.active{display:block}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .kpi .v{font-size:24px;font-weight:700;margin-top:4px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .toolbar{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+  .toolbar .info{font-size:12px;color:var(--muted)}
+  .toolbar input{padding:7px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px;width:160px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  thead th{background:#dbeaf7;color:var(--ink);font-weight:700;padding:9px 10px;text-align:center;position:sticky;top:0;border-bottom:2px solid #b9d3ec}
+  tbody td{padding:7px 10px;text-align:center;border-bottom:1px solid var(--line)}
+  tbody tr.click{cursor:pointer}
+  tbody tr.click:hover{background:#eef4fb}
+  tfoot td{padding:9px 10px;text-align:center;font-weight:700;border-top:2px solid var(--line);background:#fafbfc}
+  .pct{display:flex;align-items:center;gap:8px;justify-content:center}
+  .bar{flex:0 0 120px;height:8px;background:#edf0f4;border-radius:4px;overflow:hidden}
+  .bar i{display:block;height:100%}
+  .tag{display:inline-block;min-width:54px;padding:2px 8px;border-radius:12px;font-weight:600;font-size:13px}
+  .ok{background:var(--okbg);color:var(--ok)} .warn{background:var(--warnbg);color:#9a6c00} .bad{background:var(--badbg);color:var(--bad)}
+  .na{color:var(--muted)}
+  .empty{text-align:center;color:var(--muted);padding:48px 12px}
+  .empty button{margin-top:12px}
+  .btn{background:var(--brand2);color:#fff;border:none;border-radius:6px;padding:8px 16px;cursor:pointer;font-size:13px}
+  .btn.sec{background:#fff;color:var(--brand2);border:1px solid var(--brand2)}
+  .uploads{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+  .drop{border:2px dashed #b9c4d4;border-radius:10px;padding:26px 16px;text-align:center;cursor:pointer;transition:.15s;background:#fafcff}
+  .drop.over{border-color:var(--brand2);background:#eef4fb}
+  .drop b{display:block;font-size:15px;margin-bottom:4px}
+  .drop small{color:var(--muted)}
+  .up h3{margin:0 0 4px;font-size:16px}
+  .up p.d{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+  .status{margin-top:12px;font-size:13px;min-height:20px}
+  .status.err{color:var(--bad)} .status.okm{color:var(--ok)}
+  .prog{height:6px;background:#edf0f4;border-radius:3px;overflow:hidden;margin-top:10px;display:none}
+  .prog i{display:block;height:100%;width:0;background:var(--brand2);transition:width .2s}
+  .meta{font-size:12px;color:var(--muted);margin-top:6px}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-left:auto}
+  .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+  /* modal */
+  .ov{position:fixed;inset:0;background:rgba(20,28,40,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:10}
+  .ov.show{display:flex}
+  .modal{background:#fff;border-radius:12px;width:min(760px,100%);max-height:calc(100vh - 80px);display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .mh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+  .mh h2{margin:0;font-size:18px}
+  .mh .x{margin-left:auto;background:none;border:none;font-size:24px;cursor:pointer;color:var(--muted);line-height:1}
+  .mk{display:flex;gap:18px;padding:10px 20px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .mk b{color:var(--ink)}
+  .mb{overflow:auto;padding:0 20px 16px}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  .chk{display:flex;gap:10px;flex-wrap:wrap}
+  .chk label{display:flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);border-radius:20px;cursor:pointer;font-size:13px;user-select:none;background:#fff}
+  .chk label:has(input:checked){border-color:#9fb3cc;background:#f3f7fc}
+  .chk label:not(:has(input:checked)){opacity:.55}
+  .chk input{margin:0;accent-color:var(--brand2)}
+  .chk .sq{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .chk .n{color:var(--muted);font-size:12px}
+  .toolbar input[type=checkbox]{width:auto;padding:0}
+  #v-operativa .chk label{font-size:16px;padding:8px 16px}
+  #v-operativa .info{font-size:14px}
+  .zchart{display:flex;align-items:stretch;background:#fff;border:2px solid #111;border-radius:6px;overflow:hidden}
+  .zone{display:flex;flex-direction:column;min-width:0;border-left:3px solid var(--zb)}
+  .zone:first-child{border-left:none}
+  .zh{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.1;padding:2px 4px;
+      height:2.6em;font-size:var(--fh,16px);overflow:hidden;word-break:break-word;border-bottom:1px solid rgba(0,0,0,.15)}
+  .zcols{display:flex;flex:1}
+  .zc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:stretch;cursor:pointer}
+  .zc:hover .zb{filter:brightness(.93)}
+  .zc .zp{text-align:center;font-weight:800;font-size:var(--fs,16px);letter-spacing:-.3px;padding:5px 0;background:#000;color:#fff;border-right:1px solid #333;white-space:nowrap}
+  .zc .zb{position:relative;height:var(--bh);background:#dcdfe4;margin:0 1px;display:flex;align-items:flex-end}
+  .zc .zb i{display:block;width:100%;transition:height .3s}
+  .zc .zv{text-align:center;font-weight:800;font-size:var(--fv,14px);letter-spacing:-.5px;padding:6px 0;background:#fff;border-top:2px solid #111;border-right:1px solid #e3e6ea;white-space:nowrap;overflow:hidden}
+  .zempty{padding:24px;text-align:center;color:var(--muted)}
+  .otitle{margin:0 0 14px;text-align:center;font-size:46px;font-weight:800;color:var(--ink);letter-spacing:.5px;line-height:1.1}
+  .oempty{padding:24px;text-align:center;color:var(--muted)}
+  body.wide main{max-width:none}
+  @media (max-width:1100px){.ogrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Gender por Caja</h1>
-  <small>TIJ2 · Case → Item Number → Gender</small>
+  <div>
+    <h1>Capacidad por Pasillo</h1>
+    <div class="sub">TIJ2 · LOCATIONS vs AgingLocationsReport / ItemsByLocation</div>
+  </div>
+  <span id="ghBadge" style="font-size:12px;opacity:.8;margin-left:auto"></span>
+  <nav style="margin-left:0">
+    <button data-view="resumen" class="active">Resumen</button>
+    <button data-view="operativa">Operativa</button>
+    <button data-view="carga">Carga de archivos</button>
+  </nav>
 </header>
+
 <main>
+  <!-- ===== RESUMEN ===== -->
+  <section id="v-resumen" class="view active">
+    <div id="resumenBody"></div>
+  </section>
 
-  <!-- ===================== 1 · ARCHIVOS ===================== -->
-  <section class="card drop-hint" id="dropZone">
-    <h2>Archivos <em>multi-carga</em></h2>
-    <div class="btns">
-      <button class="sec" id="btnCargar">⬆ Cargar</button>
-      <button class="sec" id="btnCarpeta">🗀 Carpeta</button>
-      <button class="drive" id="btnDrive">☁ Google Drive <span>Actualizar</span></button>
-      <input type="file" id="fileIn" multiple accept=".xlsx,.xls,.xlsm,.csv" hidden>
-      <input type="file" id="dirIn" webkitdirectory directory multiple hidden>
-    </div>
+  <!-- ===== OPERATIVA ===== -->
+  <section id="v-operativa" class="view">
+    <div id="operBody"></div>
+  </section>
 
-    <div class="summary">
-      <div class="chips">
-        <div class="st"><div class="t"><span class="dot" id="dStock"></span>StockSummaryReport</div><div class="d" id="sStock">Sin cargar</div></div>
-        <div class="st"><div class="t"><span class="dot" id="dOvr"></span>OrderVisibilityUnitDetails</div><div class="d" id="sOvr">Sin cargar</div></div>
-        <div class="st"><div class="t"><span class="dot" id="dLoc"></span>Ubicaciones (Case)</div><div class="d" id="sLoc">Sin cargar</div></div>
-        <div class="st"><div class="t"><span class="dot" id="dAbc"></span>ABC WEEK (Class)</div><div class="d" id="sAbc">Sin cargar</div></div>
+  <!-- ===== CARGA ===== -->
+  <section id="v-carga" class="view">
+    <div class="card up" style="margin-bottom:16px">
+      <h3>Publicar en GitHub</h3>
+      <p class="d">Al cargar los reportes aquí, la página guarda un resumen (solo capacidad y LPNs por pasillo/bahía) en el repositorio
+        <b id="ghRepo"></b>. La TV y cualquier otra computadora lo leen solas cada 10 minutos.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input type="password" id="ghTok" placeholder="Token de GitHub (solo en esta computadora)" autocomplete="off" style="flex:1;min-width:260px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px">
+        <button class="btn" id="btnTokSave">Guardar token</button>
+        <button class="btn sec" id="btnTokDel">Quitar token</button>
+        <button class="btn sec" id="btnPub">Publicar ahora</button>
+        <button class="btn sec" id="btnGh">Leer de GitHub</button>
       </div>
-      <div class="links"><a id="lnkVer">Ver archivos</a><a id="lnkQuitar">Quitar todos</a></div>
-      <table id="fileList" hidden>
-        <thead><tr><th>Archivo</th><th>Tipo</th><th>Origen</th><th>Renglones</th><th>Modificado</th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="meta" id="tokInfo"></div>
+      <div class="status" id="ghSt"></div>
     </div>
-
-    <div class="busy" id="busy"><span class="spinner"></span><span id="busyTxt"></span></div>
-    <div class="line" id="driveLine">Google Drive sin configurar</div>
-    <div class="line auto" id="autoLine" hidden><span class="dot on"></span><span id="autoTxt"></span></div>
-
-    <details class="cfg" id="cfgBox">
-      <summary>Configurar Google Drive</summary>
-      <label>Link de la carpeta (compartida como "Cualquier persona con el enlace")</label>
-      <input id="cfgFolder" placeholder="https://drive.google.com/drive/folders/...">
-      <label>API key de Google (Drive API)</label>
-      <input id="cfgKey" placeholder="AIza...">
-      <label>Revisar cambios en Drive cada</label>
-      <select id="cfgEvery">
-        <option value="2">2 minutos</option><option value="5">5 minutos</option>
-        <option value="10">10 minutos</option><option value="15">15 minutos</option>
-        <option value="30">30 minutos</option><option value="0">Solo manual</option>
-      </select>
-      <div><button id="btnGuardar">Guardar y actualizar</button></div>
-    </details>
-
-    <details>
-      <summary>Detalle de carga</summary>
-      <div id="log"></div>
-    </details>
-  </section>
-
-  <!-- ===================== 2 · ESCANEO ===================== -->
-  <section class="card">
-    <h2>Escanear Case</h2>
-    <div class="scanrow">
-      <input id="caseIn" placeholder="Escanea el Case (ej. CAS0011311202)" autocomplete="off" disabled>
-      <button id="btnBuscar" disabled>Buscar</button>
+    <div class="uploads">
+      <div class="card up">
+        <h3>1 · LOCATIONS</h3>
+        <p class="d">Pasillo, Bahía y Capacidad. El nombre del archivo debe comenzar con <b>LOCATIONS</b>.</p>
+        <div class="drop" id="dropLoc"><b>Arrastra o haz clic para cargar</b><small>.xlsx</small></div>
+        <input type="file" id="fileLoc" accept=".xlsx,.xlsm" hidden>
+        <div class="prog" id="progLoc"><i></i></div>
+        <div class="status" id="stLoc"></div>
+        <div class="meta" id="metaLoc"></div>
+      </div>
+      <div class="card up">
+        <h3>2 · AgingLocationsReport o ItemsByLocation</h3>
+        <p class="d">AgingLocationsReport: Current Location y Quantity · ItemsByLocation: Location y Units. El nombre del archivo debe comenzar con <b>AgingLocationsReport</b> o <b>ItemsByLocation</b>.</p>
+        <div class="drop" id="dropAg"><b>Arrastra o haz clic para cargar</b><small>.xlsx · archivos grandes se leen por partes</small></div>
+        <input type="file" id="fileAg" accept=".xlsx,.xlsm" hidden>
+        <div class="prog" id="progAg"><i></i></div>
+        <div class="status" id="stAg"></div>
+        <div class="meta" id="metaAg"></div>
+      </div>
     </div>
-    <div id="result"></div>
+    <p class="note">Los datos procesados se guardan en este navegador: para actualizar solo necesitas volver a cargar el archivo que cambió.
+      <button class="btn sec" id="btnClear" style="margin-left:8px;padding:4px 10px;font-size:12px">Borrar datos guardados</button></p>
   </section>
-
-  <!-- ===================== 3 · HISTORIAL ===================== -->
-  <section class="card">
-    <div class="row"><h2 style="margin:0">Historial de escaneos</h2>
-      <div><button class="sec" id="btnCsv">Exportar CSV</button> <button class="sec" id="btnClr">Limpiar</button></div></div>
-    <table class="hist" style="margin-top:10px">
-      <thead><tr><th>Hora</th><th>Case</th><th>Item Number</th><th style="text-align:center">Class</th><th style="text-align:center">Gender</th><th style="text-align:center">Zone</th><th>Origen</th></tr></thead>
-      <tbody id="histBody"><tr><td colspan="7" style="color:#999">Sin escaneos</td></tr></tbody>
-    </table>
-  </section>
-
 </main>
 
-<script>
-/* =========================================================
-   CONFIGURACIÓN POR DEFECTO
-   Pon aquí la carpeta y la API key para que cualquier tablet
-   que abra la página ya quede conectada sin configurar nada.
-   ========================================================= */
-const DEFAULT_FOLDER  = 'https://drive.google.com/drive/folders/1_3sHRRNucMFUg2hjFGFOX5id8ddzjHts?usp=drive_link';   // link o ID de la carpeta de Drive
-const DEFAULT_API_KEY = 'AIzaSyD7HOtefLQnGigoo7mDZ_uyAJ8JGgEgG6c';
-const DEFAULT_EVERY_MIN = 5;
+<div class="ov" id="ov">
+  <div class="modal">
+    <div class="mh"><h2 id="mTitle"></h2><span class="legend"></span><button class="x" id="mClose" title="Cerrar">×</button></div>
+    <div class="mk" id="mKpis"></div>
+    <div class="mb"><table id="mTable"></table><div class="note" id="mNote"></div></div>
+  </div>
+</div>
 
-/* ===================== Estado ===================== */
-const FILES = new Map();   // key -> {key, id, name, type, source, modified, rows, data}
-const DB = { stock:new Map(), prefix:new Map(), style:new Map(), ovr:new Set(), cases:new Map(), abc:new Map(), scrub:new Set() };
-const hist = [];
-const $ = id => document.getElementById(id);
-const up = v => (v == null ? '' : String(v)).trim().toUpperCase();
-const TYPE_LABEL = {stock:'StockSummary', ovr:'OrderVisibility', loc:'Ubicación', abc:'ABC WEEK'};
+<!-- ===== Lectura de XLSX por streaming (sin librerías) ===== -->
+<script id="core">
+const XL = (() => {
+  const td = new TextDecoder();
+  const u16 = (b,o)=>b[o]|(b[o+1]<<8);
+  const u32 = (b,o)=>(b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24))>>>0;
+  const u64 = (b,o)=>u32(b,o)+u32(b,o+4)*4294967296;
+  async function bytes(file,a,b){return new Uint8Array(await file.slice(a,b).arrayBuffer());}
 
-function normGender(g){
-  const v = up(g);
-  return (v === 'MEN' || v === 'MALE' || v === 'BOY' || v === 'BOYS') ? 'MEN' : 'WOMEN'; // WOMEN, Girl, UNISEX, vacío -> WOMEN
-}
-function fileType(name){
-  const n = name.replace(/^.*[\\/]/, '').toUpperCase();
-  if (n.startsWith('STOCKSUMMARYREPORT')) return 'stock';
-  if (n.replace(/[^A-Z0-9]/g,'').startsWith('ABCWEEK')) return 'abc';
-  if (n.startsWith('ORDERVISIBILITYUNITDETAILSREPORT') || n.startsWith('ORDERSVISIBILITYUNITDETAILSREPORT')) return 'ovr';
-  if (/^(STG|CP|SRT|E|F)/.test(n)) return 'loc';
-  return null;
-}
-
-/* ===================== Utilidades ===================== */
-const log = t => { $('log').textContent = new Date().toLocaleTimeString('es-MX') + '  ' + t + '\n' + $('log').textContent; };
-const tick = () => new Promise(r => setTimeout(r, 0));
-const busy = t => { $('busy').classList.toggle('on', !!t); $('busyTxt').textContent = t || ''; };
-const hhmm = d => d.toLocaleTimeString('es-MX', {hour:'numeric', minute:'2-digit'});
-function esc(s){ return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
-function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } }
-function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
-
-/* ===================== Lectura de Excel ===================== */
-function colIdx(header, names, fallback){
-  const h = header.map(x => up(x).replace(/\s+/g,''));
-  for (const nm of names){ const i = h.indexOf(nm.toUpperCase().replace(/\s+/g,'')); if (i >= 0) return i; }
-  return fallback;
-}
-function pickSheet(wb, preferred){
-  for (const p of preferred){ const s = wb.SheetNames.find(n => n.toUpperCase() === p.toUpperCase()); if (s) return wb.Sheets[s]; }
-  return wb.Sheets[wb.SheetNames[0]];
-}
-function rowsOf(ws){ return XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null, blankrows:false}); }
-
-const PARSE_V = 2; // sube cuando cambia lo que se extrae de los Excel (invalida la caché)
-// Misma regla que "Consolidación de Zonas": SCRUBS, SCRUB, SCW, SCM en la descripción
-const RE_SCRUB = /\bscrubs?\b|\bscw\b|\bscm\b/i;
-function isScrubDesc(d){ return d != null && RE_SCRUB.test(String(d)); }
-// Misma regla que "Inventory Classification": Item que empieza con estos prefijos = Super Bigs
-const SUPERBIGS_PREFIXES = ['BG','JT','ON','SQ','LK','MK','LS','CJ'];
-function isSuperbig(it){ const u = up(it); return SUPERBIGS_PREFIXES.some(p => u.startsWith(p)); }
-
-// Convierte un Excel a datos compactos según su tipo
-function parseBuffer(buf, type){
-  const wb = XLSX.read(buf, {type:'array', dense:true, cellDates:false, cellFormula:false, cellHTML:false, cellText:false, cellStyles:false});
-  if (type === 'stock'){
-    const rows = rowsOf(pickSheet(wb, ['StockSummaryReport'])), h = rows[0] || [];
-    const ci = colIdx(h, ['ItemNumber','Item Number'], 1), cg = colIdx(h, ['Gender'], 24), cd = colIdx(h, ['Description'], 3);
-    const items = [], gens = [], scr = [];
-    for (let r = 1; r < rows.length; r++){ const row = rows[r]; if (!row) continue;
-      const it = up(row[ci]); if (!it) continue; items.push(it); gens.push(normGender(row[cg]));
-      if (isScrubDesc(row[cd])) scr.push(it); }
-    return {items, gens, scr, rows: items.length};
-  }
-  if (type === 'abc'){
-    const rows = rowsOf(pickSheet(wb, ['ABC'])), h = rows[0] || [];
-    const ci = colIdx(h, ['Item','Item Number','ItemNumber'], 0), cc = colIdx(h, ['Class'], 5);
-    const items = [], cls = [];
-    for (let r = 1; r < rows.length; r++){ const row = rows[r]; if (!row) continue;
-      const it = up(row[ci]); if (!it) continue; items.push(it); cls.push(up(row[cc])); }
-    return {items, cls, rows: items.length};
-  }
-  if (type === 'ovr'){
-    const rows = rowsOf(pickSheet(wb, ['OrderItems'])), h = rows[0] || [];
-    const ci = colIdx(h, ['Item Number','ItemNumber'], 3);
-    const set = new Set();
-    for (let r = 1; r < rows.length; r++){ const row = rows[r]; if (!row) continue; const it = up(row[ci]); if (it) set.add(it); }
-    return {items:[...set], rows: rows.length - 1};
-  }
-  const rows = rowsOf(pickSheet(wb, ['AgingLocationsReport'])), h = rows[0] || [];
-  const cc = colIdx(h, ['Case'], 2), ci = colIdx(h, ['Item Number','ItemNumber'], 4);
-  const cb = colIdx(h, ['BU'], 1), cd = colIdx(h, ['Description'], 5);
-  const c = [], i = [], b = [], scr = [];
-  for (let r = 1; r < rows.length; r++){ const row = rows[r]; if (!row) continue;
-    const cs = up(row[cc]), it = up(row[ci]); if (!cs || !it) continue;
-    c.push(cs); i.push(it); b.push(up(row[cb]));
-    if (isScrubDesc(row[cd])) scr.push(it); }
-  return {c, i, b, scr, rows: c.length};
-}
-
-/* ===================== Índices ===================== */
-function bump(map, k, g){ if (!k) return; let o = map.get(k); if (!o){ o = {WOMEN:0, MEN:0}; map.set(k, o); } o[g]++; }
-function rebuild(){
-  DB.stock.clear(); DB.prefix.clear(); DB.style.clear(); DB.ovr.clear(); DB.cases.clear(); DB.abc.clear(); DB.scrub.clear();
-  for (const f of FILES.values()){
-    const d = f.data;
-    if (f.type === 'stock'){
-      for (let k = 0; k < d.items.length; k++){ const it = d.items[k], g = d.gens[k];
-        DB.stock.set(it, g); bump(DB.prefix, it.slice(0,9), g); bump(DB.style, it.split('-')[0], g); }
-      (d.scr || []).forEach(it => DB.scrub.add(it));
-    } else if (f.type === 'abc'){
-      for (let k = 0; k < d.items.length; k++) if (d.cls[k]) DB.abc.set(d.items[k], d.cls[k]);
-    } else if (f.type === 'ovr'){
-      for (const it of d.items) DB.ovr.add(it);
-    } else {
-      for (let k = 0; k < d.c.length; k++){ let s = DB.cases.get(d.c[k]); if (!s){ s = new Map(); DB.cases.set(d.c[k], s); }
-        if (!s.has(d.i[k]) || !s.get(d.i[k])) s.set(d.i[k], d.b ? d.b[k] : ''); }
-      (d.scr || []).forEach(it => DB.scrub.add(it));
-    }
-  }
-  refreshStatus();
-}
-
-function refreshStatus(){
-  const cnt = t => [...FILES.values()].filter(f => f.type === t).length;
-  const on = (d, v) => $(d).classList.toggle('on', v);
-  on('dStock', DB.stock.size > 0); on('dOvr', DB.ovr.size > 0); on('dLoc', DB.cases.size > 0); on('dAbc', DB.abc.size > 0);
-  $('sAbc').textContent = DB.abc.size ? `${DB.abc.size.toLocaleString()} Items con Class` : 'Sin cargar';
-  $('sStock').textContent = DB.stock.size ? `${DB.stock.size.toLocaleString()} SKUs · ${DB.prefix.size.toLocaleString()} claves de 9 caracteres` : 'Sin cargar';
-  $('sOvr').textContent   = DB.ovr.size ? `${DB.ovr.size.toLocaleString()} Items únicos` : 'Sin cargar';
-  $('sLoc').textContent   = DB.cases.size ? `${DB.cases.size.toLocaleString()} Cases · ${cnt('loc')} archivo(s)` : 'Sin cargar';
-  const ready = DB.stock.size > 0;
-  $('caseIn').disabled = !ready; $('btnBuscar').disabled = !ready;
-  const order = {stock:0, ovr:1, abc:2, loc:3};
-  $('fileList').querySelector('tbody').innerHTML = [...FILES.values()]
-    .sort((a,b) => order[a.type]-order[b.type] || a.name.localeCompare(b.name))
-    .map(f => `<tr><td>${esc(f.name)}</td><td>${TYPE_LABEL[f.type]}</td><td>${f.source === 'drive' ? '☁ Drive' : '💻 Local'}</td><td>${(f.data.rows||0).toLocaleString()}</td><td>${f.modified ? new Date(f.modified).toLocaleString('es-MX') : '—'}</td></tr>`).join('')
-    || '<tr><td colspan="5" style="color:#999">Sin archivos</td></tr>';
-}
-
-/* ===================== Carga local ===================== */
-async function handleLocal(list){
-  const files = [...list].filter(f => !/^~\$/.test(f.name));
-  let n = 0;
-  for (const f of files){
-    const t = fileType(f.name);
-    if (!t){ log('Ignorado (nombre no reconocido): ' + f.name); continue; }
-    n++; busy(`Leyendo ${f.name} (${n})…`); await tick();
-    try{
-      const data = parseBuffer(await f.arrayBuffer(), t);
-      // Si es el mismo tipo único (stock/ovr) o mismo nombre, reemplaza
-      FILES.set('local:' + f.name, {key:'local:' + f.name, name:f.name, type:t, source:'local', modified:f.lastModified, v:PARSE_V, data});
-      log(`✓ ${f.name}: ${data.rows.toLocaleString()} renglones`);
-    }catch(e){ log('✗ Error en ' + f.name + ': ' + e.message); }
-    await tick();
-  }
-  busy(''); rebuild(); $('caseIn').focus();
-}
-
-/* ===================== Caché (IndexedDB) ===================== */
-const IDB = {
-  db:null,
-  open(){ return new Promise(res => { try{ const r = indexedDB.open('genderPorCaja', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('files', {keyPath:'id'});
-    r.onsuccess = () => { this.db = r.result; res(this.db); }; r.onerror = () => res(null); }catch(e){ res(null); } }); },
-  async tx(mode, fn){ const db = this.db || await this.open(); if (!db) return null;
-    return new Promise(res => { try{ const t = db.transaction('files', mode), s = t.objectStore('files'); const r = fn(s);
-      t.oncomplete = () => res(r && r.result); t.onerror = () => res(null); }catch(e){ res(null); } }); },
-  get(id){ return this.tx('readonly', s => s.get(id)); },
-  put(o){ return this.tx('readwrite', s => s.put(o)); },
-  del(id){ return this.tx('readwrite', s => s.delete(id)); },
-  all(){ return this.tx('readonly', s => s.getAll()); }
-};
-
-/* ===================== Google Drive ===================== */
-const API = 'https://www.googleapis.com/drive/v3/files';
-let syncing = false, timer = null, nextAt = null;
-
-function folderId(v){
-  v = (v || '').trim();
-  const m = v.match(/folders\/([\w-]+)/) || v.match(/[?&]id=([\w-]+)/);
-  return m ? m[1] : v;
-}
-function cfg(){
-  return {
-    folder: folderId(lsGet('gpc_folder', DEFAULT_FOLDER)),
-    key: lsGet('gpc_key', DEFAULT_API_KEY).trim(),
-    every: Number(lsGet('gpc_every', DEFAULT_EVERY_MIN))
-  };
-}
-
-async function driveList(folder, key, path = ''){
-  let out = [], token = '';
-  do{
-    const q = encodeURIComponent(`'${folder}' in parents and trashed=false`);
-    const url = `${API}?q=${q}&key=${key}&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true` +
-                `&fields=nextPageToken,files(id,name,mimeType,modifiedTime,size)` + (token ? `&pageToken=${token}` : '');
-    const r = await fetch(url);
-    if (!r.ok){ let m = r.status + ''; try{ m = (await r.json()).error.message; }catch(e){} throw new Error(m); }
-    const j = await r.json();
-    for (const f of j.files || []){
-      if (f.mimeType === 'application/vnd.google-apps.folder'){ if (path.split('/').length < 4) out = out.concat(await driveList(f.id, key, path + f.name + '/')); }
-      else out.push(f);
-    }
-    token = j.nextPageToken || '';
-  } while (token);
-  return out;
-}
-async function driveDownload(f, key){
-  const url = f.mimeType === 'application/vnd.google-apps.spreadsheet'
-    ? `${API}/${f.id}/export?mimeType=${encodeURIComponent('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}&key=${key}`
-    : `${API}/${f.id}?alt=media&supportsAllDrives=true&key=${key}`;
-  const r = await fetch(url);
-  if (!r.ok){ let m = r.status + ''; try{ m = (await r.json()).error.message; }catch(e){} throw new Error(m); }
-  return r.arrayBuffer();
-}
-
-async function syncDrive(){
-  const {folder, key} = cfg();
-  if (!folder || !key){ $('driveLine').textContent = 'Google Drive sin configurar · abre "Configurar Google Drive"'; $('cfgBox').open = true; return; }
-  if (syncing) return;
-  syncing = true; $('btnDrive').disabled = true;
-  let nuevos = 0, actualizados = 0, quitados = 0, errores = 0;
-  try{
-    busy('Revisando carpeta de Drive…'); await tick();
-    const list = (await driveList(folder, key)).filter(f => fileType(f.name));
-    const ids = new Set(list.map(f => 'drive:' + f.id));
-
-    // Archivos que se borraron de Drive
-    for (const k of [...FILES.keys()]) if (k.startsWith('drive:') && !ids.has(k)){ log('− Quitado (ya no está en Drive): ' + FILES.get(k).name); FILES.delete(k); IDB.del(k); quitados++; }
-
-    let n = 0;
-    for (const f of list){
-      n++;
-      const k = 'drive:' + f.id, cur = FILES.get(k);
-      if (cur && cur.modified === f.modifiedTime && cur.v === PARSE_V) continue;
-      const type = fileType(f.name);
-      let rec = null;
-      const cached = await IDB.get(k);
-      if (cached && cached.modified === f.modifiedTime && cached.v === PARSE_V){ rec = cached; }
-      else{
-        try{
-          busy(`Descargando ${f.name} (${n}/${list.length})…`); await tick();
-          const buf = await driveDownload(f, key);
-          busy(`Procesando ${f.name} (${n}/${list.length})…`); await tick();
-          rec = {id:k, key:k, name:f.name, type, source:'drive', modified:f.modifiedTime, v:PARSE_V, data:parseBuffer(buf, type)};
-          IDB.put(rec);
-        }catch(e){ errores++; log('✗ ' + f.name + ': ' + e.message); continue; }
+  // Lee el directorio central del zip
+  async function openZip(file){
+    const tailLen=Math.min(file.size,65557+20);
+    const tail=await bytes(file,file.size-tailLen,file.size);
+    let e=-1;for(let i=tail.length-22;i>=0;i--){if(u32(tail,i)===0x06054b50){e=i;break;}}
+    if(e<0) throw new Error("El archivo no es un .xlsx válido");
+    let cdSize=u32(tail,e+12), cdOff=u32(tail,e+16), n=u16(tail,e+10);
+    if(cdOff===0xFFFFFFFF||n===0xFFFF){ // ZIP64
+      const l=e-20; if(l>=0&&u32(tail,l)===0x07064b50){
+        const z64off=u64(tail,l+8); const z=await bytes(file,z64off,z64off+56);
+        n=u64(z,32); cdSize=u64(z,40); cdOff=u64(z,48);
       }
-      cur ? actualizados++ : nuevos++;
-      FILES.set(k, rec);
-      log(`${cur ? '↻ Actualizado' : '✓ Cargado'} ${f.name}: ${(rec.data.rows||0).toLocaleString()} renglones`);
-      await tick();
     }
-    if (nuevos || actualizados || quitados) rebuild();
-    const parts = [];
-    if (nuevos) parts.push(`${nuevos} nuevo(s)`); if (actualizados) parts.push(`${actualizados} actualizado(s)`);
-    if (quitados) parts.push(`${quitados} quitado(s)`); if (errores) parts.push(`<span class="err">${errores} con error</span>`);
-    $('driveLine').innerHTML = `Drive actualizado ${hhmm(new Date())} · ${parts.length ? parts.join(' · ') : 'Sin archivos nuevos'}`;
-  }catch(e){
-    log('✗ Drive: ' + e.message);
-    $('driveLine').innerHTML = `<span class="err">No se pudo leer Drive: ${esc(e.message)}</span>`;
-    // Sin conexión: usar lo último guardado
-    if (![...FILES.keys()].some(k => k.startsWith('drive:'))){
-      const all = (await IDB.all()) || [];
-      all.filter(r => r.v === PARSE_V).forEach(r => FILES.set(r.id, r));
-      if (all.length){ rebuild(); $('driveLine').innerHTML += ' · usando la última copia guardada'; }
+    const cd=await bytes(file,cdOff,cdOff+cdSize);
+    const entries={};let p=0;
+    for(let k=0;k<n&&u32(cd,p)===0x02014b50;k++){
+      const method=u16(cd,p+10);let csize=u32(cd,p+20),usize=u32(cd,p+24);
+      const nl=u16(cd,p+28),xl=u16(cd,p+30),cl=u16(cd,p+32);let off=u32(cd,p+42);
+      const name=td.decode(cd.subarray(p+46,p+46+nl));
+      let x=p+46+nl;const xe=x+xl;
+      while(x+4<=xe){const id=u16(cd,x),sz=u16(cd,x+2);if(id===1){let q=x+4;
+        if(usize===0xFFFFFFFF){usize=u64(cd,q);q+=8;} if(csize===0xFFFFFFFF){csize=u64(cd,q);q+=8;} if(off===0xFFFFFFFF){off=u64(cd,q);}}
+        x+=4+sz;}
+      entries[name.replace(/\\/g,"/")]={method,csize,usize,off};
+      p+=46+nl+xl+cl;
     }
-  }finally{
-    busy(''); syncing = false; $('btnDrive').disabled = false; schedule();
-    if (!document.activeElement || document.activeElement.tagName !== 'INPUT') $('caseIn').focus();
+    return {file,entries};
   }
-}
-
-function schedule(){
-  clearTimeout(timer);
-  const {every, folder} = cfg();
-  if (!every || !folder){ $('autoLine').hidden = true; return; }
-  nextAt = new Date(Date.now() + every * 60000);
-  timer = setTimeout(syncDrive, every * 60000);
-  $('autoLine').hidden = false;
-  $('autoTxt').textContent = `Actualización automática cada ${every} min · próxima ${hhmm(nextAt)}`;
-}
-
-/* ===================== Gender ===================== */
-function genderOf(itemRaw){
-  const item = up(itemRaw);
-  if (DB.stock.has(item)) return {g:DB.stock.get(item), how:'exacto'};
-  const p9 = item.slice(0,9);
-  let o = p9.length === 9 ? DB.prefix.get(p9) : null, how = 'clave ' + p9;
-  if (!o){ const st = item.split('-')[0]; if (st.length >= 6){ o = DB.style.get(st); how = 'estilo ' + st; } }
-  if (!o) return null;
-  const g = o.MEN > o.WOMEN ? 'MEN' : 'WOMEN';
-  const mixed = o.WOMEN > 0 && o.MEN > 0;
-  return {g, how, detail: mixed ? `Clave mixta: ${o.WOMEN} WOMEN / ${o.MEN} MEN (se toma la mayoría)` : `${o.WOMEN + o.MEN} SKU(s) con la misma clave`};
-}
-
-function classOf(it){ return DB.abc.get(up(it)) || ''; }
-function classTd(cl){ return `<td class="cl ${cl ? esc(cl) : 'NA'}">${cl ? esc(cl) : '—'}</td>`; }
-const RES_HEAD = '<thead><tr><th>Case</th><th>Item Number</th><th>Class</th><th>Gender</th><th>Zone</th></tr></thead>';
-const GKEY = g => g.replace(/\s+/g,'').toUpperCase();
-function genderTd(g){ return `<td class="g ${GKEY(g)}">${esc(g)}</td>`; }
-function zoneTd(z){ return `<td class="zn Z${z}">${z}</td>`; }
-
-/* Zone por Item (en orden de prioridad):
-   04 Transfers    → la caja tiene más de 3 Item Numbers o más de 1 Gender
-   02 Yitty/Scrubs → descripción con SCRUBS/SCRUB/SCW/SCM o BU Yitty (Gender "Yitty/Scrubs")
-   01 Savage       → BU Savage X del AgingLocationsReport (Gender "SAVAGE")
-   06 Super Bigs   → prefijo del Item (regla de Inventory Classification)
-   03 Men / 05 Women */
-function zoneFor(it, bu, baseG, transfer){
-  if (transfer) return {z:'04', g:'Transfers'};
-  if (DB.scrub.has(it)) return {z:'02', g:'Yitty/Scrubs'};
-  const b = up(bu);
-  if (b.startsWith('SAVAGE')) return {z:'01', g:'SAVAGE'};
-  if (b.startsWith('YITTY')) return {z:'02', g:'Yitty/Scrubs'};
-  if (isSuperbig(it)) return {z:'06', g:'Super Bigs'};
-  return baseG === 'MEN' ? {z:'03', g:'MEN'} : {z:'05', g:'WOMEN'};
-}
-
-/* ===================== Búsqueda por Case ===================== */
-function buscar(){
-  const c = up($('caseIn').value);
-  if (!c) return;
-  $('caseIn').value = '';
-  const items = DB.cases.get(c);
-  const fail = msg => { $('result').innerHTML = `<div class="msg warn">${msg}</div>`; $('caseIn').focus(); };
-
-  if (!items) return fail(`El Case <b>${esc(c)}</b> no está en los archivos de ubicación cargados.`);
-  const list = [...items.keys()];
-  let show = list, note = '';
-  if (list.length > 1){
-    if (!DB.ovr.size) return fail(`El Case <b>${esc(c)}</b> tiene ${list.length} Item Numbers. Carga el <b>OrderVisibilityUnitDetailsReport</b> para filtrarlos.`);
-    show = list.filter(it => DB.ovr.has(it));
-    const hidden = list.length - show.length;
-    if (!show.length) return fail(`El Case <b>${esc(c)}</b> tiene ${list.length} Item Numbers y ninguno aparece en el OrderVisibilityUnitDetailsReport.`);
-    note = `Caja con ${list.length} Item Numbers · ${show.length} aparecen en OrderVisibility` + (hidden ? ` · ${hidden} no se muestran` : '');
+  async function entryStream(zip,name,onBytes){
+    const en=zip.entries[name]; if(!en) return null;
+    const h=await bytes(zip.file,en.off,en.off+30);
+    const start=en.off+30+u16(h,26)+u16(h,28);
+    let raw=zip.file.slice(start,start+en.csize).stream();
+    if(onBytes){let done=0;raw=raw.pipeThrough(new TransformStream({transform(c,ctl){done+=c.length;onBytes(done/en.csize);ctl.enqueue(c);}}));}
+    if(en.method===8) raw=raw.pipeThrough(new DecompressionStream("deflate-raw"));
+    else if(en.method!==0) throw new Error("Compresión no soportada");
+    return raw.pipeThrough(new TextDecoderStream());
   }
-  const baseG = it => { const r = genderOf(it); return r ? r.g : 'WOMEN'; };
-  const transfer = list.length > 3 || new Set(list.map(baseG)).size > 1;
-  if (transfer) note = (note ? note + ' · ' : '') + `Transfers: ${list.length} Item Numbers / ${new Set(list.map(baseG)).size} Gender(s) en la caja`;
-  const rows = show.map(it => {
-    const zr = zoneFor(it, items.get(it), baseG(it), transfer);
-    const cl = classOf(it);
-    addHist(c, it, zr.g, cl, zr.z, list.length > 1 ? 'Multi-SKU + OVR' : 'Caja 1 SKU');
-    return `<tr><td>${esc(c)}</td><td>${esc(it)}</td>${classTd(cl)}${genderTd(zr.g)}${zoneTd(zr.z)}</tr>`;
-  }).join('');
-  $('result').innerHTML = `<table class="res">${RES_HEAD}<tbody>${rows}</tbody></table>` + (note ? `<div class="sub">${note}</div>` : '');
-  $('caseIn').focus();
-}
+  async function entryText(zip,name){
+    const s=await entryStream(zip,name); if(!s) return null;
+    let out="";const r=s.getReader();for(;;){const {done,value}=await r.read();if(done)break;out+=value;}return out;
+  }
+  const ent=s=>s.indexOf("&")<0?s:s.replace(/&(lt|gt|amp|quot|apos|#x?[0-9a-fA-F]+);/g,(m,c)=>
+      c==="lt"?"<":c==="gt"?">":c==="amp"?"&":c==="quot"?'"':c==="apos"?"'":
+      String.fromCodePoint(c[1]==="x"||c[1]==="X"?parseInt(c.slice(2),16):parseInt(c.slice(1),10)));
+  const textOf=x=>{let s="";const re=/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g;let m;while((m=re.exec(x)))s+=m[1];return ent(s);};
+  const colIdx=r=>{let n=0;for(let i=0;i<r.length;i++){const c=r.charCodeAt(i);if(c<65)break;n=n*26+(c-64);}return n-1;};
 
-/* ===================== Historial ===================== */
-function addHist(c, it, g, cl, z, src){ hist.unshift({t:new Date().toLocaleTimeString('es-MX'), c, it, g, cl, z, src}); renderHist(); }
-function renderHist(){
-  $('histBody').innerHTML = hist.length ? hist.slice(0,300).map(h =>
-    `<tr><td>${h.t}</td><td>${esc(h.c)}</td><td>${esc(h.it)}</td>${classTd(h.cl).replace('<td class="cl','<td style="text-align:center" class="cl')}${genderTd(h.g).replace('<td ','<td style="text-align:center" ')}${zoneTd(h.z)}<td><span class="tag">${h.src}</span></td></tr>`).join('')
-    : '<tr><td colspan="7" style="color:#999">Sin escaneos</td></tr>';
-}
+  async function sheetPath(zip,prefer){
+    const wb=await entryText(zip,"xl/workbook.xml");const rels=await entryText(zip,"xl/_rels/workbook.xml.rels")||"";
+    const sheets=[...wb.matchAll(/<sheet\b[^>]*>/g)].map(m=>({name:ent((m[0].match(/\bname="([^"]*)"/)||[])[1]||""),rid:(m[0].match(/\br:id="([^"]*)"/)||[])[1]}));
+    let s=sheets.find(x=>prefer&&x.name.toLowerCase()===prefer.toLowerCase())||sheets[0];
+    if(!s) throw new Error("El libro no tiene hojas");
+    const rel=[...rels.matchAll(/<Relationship\b[^>]*>/g)].map(m=>m[0]).find(r=>r.includes(`Id="${s.rid}"`));
+    let t=rel&&(rel.match(/Target="([^"]*)"/)||[])[1];
+    if(!t) return "xl/worksheets/sheet1.xml";
+    t=t.replace(/^\//,""); return t.startsWith("xl/")?t:"xl/"+t;
+  }
+  async function sharedStrings(zip){
+    const x=await entryText(zip,"xl/sharedStrings.xml"); if(!x) return [];
+    const out=[];const re=/<si>([\s\S]*?)<\/si>|<si\/>/g;let m;while((m=re.exec(x)))out.push(m[1]?textOf(m[1]):"");return out;
+  }
+  // Recorre filas de una hoja: onRow(arrayDeCeldas, numFila)
+  async function eachRow(file,{prefer,onRow,onProgress}){
+    const zip=await openZip(file);
+    const path=await sheetPath(zip,prefer);
+    const sst=await sharedStrings(zip);
+    const st=await entryStream(zip,path,onProgress);
+    if(!st) throw new Error("No se encontró la hoja de datos");
+    const cellRe=/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+    let buf="",rowN=0;
+    const parseRow=row=>{
+      const cells=[];let m,seq=0;cellRe.lastIndex=0;
+      while((m=cellRe.exec(row))){
+        const a=m[1],body=m[2];const rm=a.match(/\br="([A-Z]+)/);const ci=rm?colIdx(rm[1]):seq;seq=ci+1;
+        if(body==null)continue;
+        const tm=a.match(/\bt="([^"]*)"/);const t=tm?tm[1]:"";
+        let v;
+        if(t==="inlineStr") v=textOf(body);
+        else{const vm=body.match(/<v>([\s\S]*?)<\/v>/);if(!vm)continue;v=vm[1];
+          if(t==="s") v=sst[+v]??""; else if(t==="str"||t==="e") v=ent(v); else if(t!=="b"&&t!=="str") v=v===""?"":(isNaN(+v)?ent(v):+v);}
+        cells[ci]=v;
+      }
+      return cells;
+    };
+    const rd=st.getReader();
+    for(;;){
+      const {done,value}=await rd.read();
+      if(value) buf+=value;
+      let end=buf.lastIndexOf("</row>");
+      if(end>=0){
+        const chunk=buf.slice(0,end+6);buf=buf.slice(end+6);
+        let i=0;for(;;){const s=chunk.indexOf("<row",i);if(s<0)break;const e=chunk.indexOf("</row>",s);if(e<0)break;
+          rowN++;if(onRow(parseRow(chunk.slice(s,e)),rowN)===false){rd.cancel();return;} i=e+6;}
+      }
+      if(done)break;
+    }
+  }
+  const norm=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").trim().toLowerCase();
+  const findCol=(hdr,names)=>{const h=hdr.map(norm);for(const n of names){const i=h.indexOf(norm(n));if(i>=0)return i;}return -1;};
+  const sig=a=>{let h=0;for(const x of [...a].sort())for(let i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))|0;return a.length+":"+h;};
+  const pad2=b=>{const s=String(b??"").trim();return /^\d$/.test(s)?"0"+s:s;};
 
-/* ===================== Eventos ===================== */
-$('btnCargar').onclick  = () => $('fileIn').click();
-$('btnCarpeta').onclick = () => $('dirIn').click();
-$('fileIn').onchange = e => { handleLocal(e.target.files); e.target.value = ''; };
-$('dirIn').onchange  = e => { handleLocal(e.target.files); e.target.value = ''; };
-$('btnDrive').onclick = () => syncDrive();
-$('lnkVer').onclick = () => { const t = $('fileList'); t.hidden = !t.hidden; $('lnkVer').textContent = t.hidden ? 'Ver archivos' : 'Ocultar archivos'; };
-$('lnkQuitar').onclick = () => { if (!FILES.size) return; FILES.clear(); rebuild(); $('result').innerHTML = ''; log('Se quitaron todos los archivos (Drive los vuelve a traer en la próxima actualización)'); };
-$('btnGuardar').onclick = () => {
-  lsSet('gpc_folder', $('cfgFolder').value.trim()); lsSet('gpc_key', $('cfgKey').value.trim()); lsSet('gpc_every', $('cfgEvery').value);
-  [...FILES.keys()].filter(k => k.startsWith('drive:')).forEach(k => FILES.delete(k));
-  $('cfgBox').open = false; syncDrive();
-};
-const dz = $('dropZone');
-['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('over'); }));
-['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('over'); }));
-dz.addEventListener('drop', e => handleLocal(e.dataTransfer.files));
-$('caseIn').addEventListener('keydown', e => { if (e.key === 'Enter') buscar(); });
-$('btnBuscar').onclick = buscar;
-$('btnClr').onclick = () => { hist.length = 0; renderHist(); };
-$('btnCsv').onclick = () => {
-  const csv = 'Hora,Case,Item Number,Class,Gender,Zone,Origen\n' + hist.map(h => [h.t,h.c,h.it,h.cl||'',h.g,'="'+h.z+'"',h.src].join(',')).join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['﻿' + csv], {type:'text/csv'}));
-  a.download = 'Gender_por_Caja_' + new Date().toISOString().slice(0,10) + '.csv'; a.click();
-};
-
-/* ===================== Inicio ===================== */
-(function init(){
-  const c = cfg();
-  $('cfgFolder').value = lsGet('gpc_folder', DEFAULT_FOLDER);
-  $('cfgKey').value = c.key;
-  $('cfgEvery').value = String(c.every);
-  refreshStatus();
-  syncDrive();
+  // LOCATIONS -> {A00:{cap, bahias:{'07':354}}}
+  async function procLocations(file,onProgress){
+    let ip=-1,ib=-1,ic=-1,il=-1,it=-1;const res={},esp=[];let rows=0;
+    await eachRow(file,{onProgress,onRow:(c,n)=>{
+      if(ip<0&&ic<0){ip=findCol(c,["Pasillo"]);ib=findCol(c,["Bahia","Bahía"]);ic=findCol(c,["Capacidad"]);il=findCol(c,["Location","Ubicacion"]);it=findCol(c,["Bin type","Bin Type","BinType"]);
+        if(ip<0&&il<0||ic<0) throw new Error('No se encontraron las columnas "Pasillo" y "Capacidad" en LOCATIONS');return;}
+      const loc=il>=0?String(c[il]??"").trim():"";
+      const p=String((ip>=0?c[ip]:"")||loc.slice(0,3)).trim().toUpperCase();
+      if(!p)return;
+      const b=pad2((ib>=0?c[ib]:"")||loc.substr(4,2));
+      const cap=+c[ic]||0;rows++;
+      if(it>=0&&loc&&norm(c[it])==="bin especial")esp.push(loc.toUpperCase());
+      const o=res[p]||(res[p]={cap:0,bahias:{}});o.cap+=cap;if(b)o.bahias[b]=(o.bahias[b]||0)+cap;
+    }});
+    if(!rows) throw new Error("LOCATIONS no contiene filas de datos");
+    return {pasillos:res,rows,esp,espSig:sig(esp)};
+  }
+  // Aging -> {A00:{q, bahias:{'10':2259}}}
+  // Regla Bin especial: una ubicación especial con 1 pieza o más cuenta como llena (1 de capacidad 1).
+  // q = unidades reales · e = ocupación para el % (unidades de bines regulares + bines especiales ocupados)
+  async function procAging(file,onProgress,esp){
+    let iq=-1,il=-1,hdr=false;const res={};let rows=0;
+    const espSet=new Set(esp||[]),espU=new Map();
+    // AgingLocationsReport: Current Location + Quantity · ItemsByLocation: Location + Units
+    const ibl=/^itemsbylocation/i.test(file.name||"");
+    await eachRow(file,{prefer:ibl?"ItemsByLocation":"AgingLocationsReport",onProgress,onRow:(c)=>{
+      if(!hdr){hdr=true;
+        if(ibl){il=findCol(c,["Location"]);iq=findCol(c,["Units"]);
+          if(iq<0||il<0) throw new Error('No se encontraron las columnas "Location" y "Units" en ItemsByLocation');}
+        else{il=findCol(c,["Current Location"]);iq=findCol(c,["Quantity"]);
+          if(iq<0||il<0) throw new Error('No se encontraron las columnas "Current Location" y "Quantity"');}
+        return;}
+      const loc=String(c[il]??"").trim();if(!loc)return;
+      const p=loc.slice(0,3).toUpperCase(),b=loc.substr(4,2).toUpperCase();const q=+c[iq]||0;rows++;
+      const o=res[p]||(res[p]={q:0,e:0,bahias:{},be:{}});o.q+=q;o.bahias[b]=(o.bahias[b]||0)+q;
+      const L=loc.toUpperCase();
+      if(espSet.has(L)){espU.set(L,(espU.get(L)||0)+q);}
+      else{o.e+=q;o.be[b]=(o.be[b]||0)+q;}
+    }});
+    if(!rows) throw new Error("El reporte no contiene filas de datos");
+    let espOcup=0;
+    for(const [L,u] of espU){if(u>0){espOcup++;const o=res[L.slice(0,3)],b=L.substr(4,2);o.e+=1;o.be[b]=(o.be[b]||0)+1;}}
+    return {pasillos:res,rows,espOcup,espN:espSet.size};
+  }
+  return {procLocations,procAging};
 })();
+</script>
+
+<!-- ===== Interfaz ===== -->
+<script>
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const pctTxt=p=>p==null?"—":Math.round(p*100)+"%";
+const lvl=p=>{if(p==null)return "na";const r=Math.round(p*100);return r<70?"ok":r<=80?"warn":"bad";};
+const COL={ok:"var(--ok)",warn:"var(--warn)",bad:"var(--bad)",na:"#c9ced8"};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+let LOC=store.get("cpp_loc"), AG=store.get("cpp_ag");
+
+// ---- navegación
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+function showView(v){document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===v));
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="v-"+v));document.body.classList.toggle("wide",v==="operativa");if(v==="resumen")render();if(v==="operativa")renderOper();}
+
+// ---- carga
+const KINDS={
+  loc:{drop:"dropLoc",inp:"fileLoc",st:"stLoc",pr:"progLoc",prefix:"LOCATIONS",fn:XL.procLocations,key:"cpp_loc"},
+  ag:{drop:"dropAg",inp:"fileAg",st:"stAg",pr:"progAg",prefix:["AgingLocationsReport","ItemsByLocation"],fn:XL.procAging,key:"cpp_ag"}};
+const prefixes=kind=>[].concat(KINDS[kind].prefix);
+const validName=(kind,name)=>prefixes(kind).some(x=>name.toLowerCase().startsWith(x.toLowerCase()))&&/\.xls[xm]$/i.test(name);
+// Procesa un archivo (cargado a mano o descargado de GitHub)
+let processFile=async function(kind,file,extra){
+  const cfg=KINDS[kind],st=document.getElementById(cfg.st),pr=document.getElementById(cfg.pr),bar=pr.firstElementChild;
+  st.className="status";
+  if(!validName(kind,file.name)){st.className="status err";st.textContent=`Archivo no válido: "${file.name}". El nombre debe comenzar con "${prefixes(kind).join('" o "')}" y ser .xlsx`;return false;}
+  if(!window.DecompressionStream){st.className="status err";st.textContent="Este navegador no soporta la lectura. Usa Chrome o Edge actualizados.";return false;}
+  pr.style.display="block";bar.style.width="0";
+  st.textContent="Procesando "+file.name+"…";const t0=performance.now();
+  try{
+    const r=await cfg.fn(file,f=>{bar.style.width=(f*100).toFixed(1)+"%";},kind==="ag"?(LOC?.esp||[]):undefined);
+    const data={file:file.name,at:new Date().toISOString(),rows:r.rows,pasillos:r.pasillos,src:"Manual",...(extra||{})};
+    if(kind==="loc"){data.esp=r.esp;data.espSig=r.espSig;}
+    else{data.espSig=LOC?.espSig||null;data.espOcup=r.espOcup;data.espN=r.espN;}
+    if(kind==="loc")LOC=data;else AG=data;store.set(cfg.key,data);
+    bar.style.width="100%";st.className="status okm";
+    st.textContent=`✓ ${fmt(r.rows)} filas procesadas en ${((performance.now()-t0)/1000).toFixed(1)} s`+
+      (kind==="loc"?` · ${fmt(r.esp.length)} bines especiales`:r.espN?` · ${fmt(r.espOcup)} de ${fmt(r.espN)} bines especiales ocupados (cuentan como llenos)`:"");
+    if(kind==="ag"&&!r.espN){st.className="status err";st.textContent+=" · Atención: carga primero LOCATIONS para aplicar la regla de Bin especial y vuelve a cargar este reporte.";}
+    meta();return true;
+  }catch(e){console.error(e);st.className="status err";st.textContent="Error: "+e.message;return false;}
+  finally{setTimeout(()=>pr.style.display="none",800);}
+}
+function setup(kind){
+  const cfg=KINDS[kind];
+  const d=document.getElementById(cfg.drop),inp=document.getElementById(cfg.inp);
+  d.onclick=()=>inp.click();
+  d.ondragover=e=>{e.preventDefault();d.classList.add("over");};d.ondragleave=()=>d.classList.remove("over");
+  d.ondrop=e=>{e.preventDefault();d.classList.remove("over");if(e.dataTransfer.files[0])processFile(kind,e.dataTransfer.files[0]);};
+  inp.onchange=()=>{if(inp.files[0])processFile(kind,inp.files[0]);inp.value="";};
+}
+setup("loc");setup("ag");
+function meta(){
+  const m=(d)=>d?`Último: <b>${d.file}</b> · ${d.src==="GitHub"?"desde GitHub · ":""}${new Date(d.at).toLocaleString("es-MX")}`:"Sin datos cargados";
+  document.getElementById("metaLoc").innerHTML=m(LOC);document.getElementById("metaAg").innerHTML=m(AG);
+}
+document.getElementById("btnClear").onclick=()=>{store.del("cpp_loc");store.del("cpp_ag");LOC=AG=null;meta();
+  ["stLoc","stAg"].forEach(i=>document.getElementById(i).textContent="");};
+meta();
+
+// ---- GitHub: publica y lee el resumen (data/resumen.json) del repositorio
+// Si la página está publicada en GitHub Pages (usuario.github.io/repositorio) se detecta sola.
+// Para usarla en otro lado, llena owner y repo aquí, o abre la página con ?gh=usuario/repositorio
+const GH=(()=>{
+  const c={owner:"",repo:"",branch:"main",path:"data/resumen.json",refreshMin:10};
+  const q=new URLSearchParams(location.search).get("gh");
+  if(q&&q.includes("/")){[c.owner,c.repo]=q.split("/");}
+  else if(!c.owner&&location.hostname.endsWith(".github.io")){
+    c.owner=location.hostname.split(".")[0];
+    const seg=location.pathname.split("/").filter(Boolean)[0];
+    c.repo=seg&&!seg.includes(".")?seg:location.hostname;
+  }
+  return c;
+})();
+const API=()=>`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`;
+const getTok=()=>{try{return localStorage.getItem("cpp_tok")||"";}catch(e){return "";}};
+let ghBusy=false,pubTimer=null;
+const hhmm=d=>new Date(d).toLocaleString("es-MX",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+function ghMsg(t,cls){const e=document.getElementById("ghSt");e.className="status "+(cls||"");e.textContent=t;}
+function badge(){const b=document.getElementById("ghBadge");if(!b)return;
+  const t=[LOC,AG].filter(Boolean).map(d=>d.at).sort().pop();b.textContent=t?"Datos al "+hhmm(t):"";}
+function tokInfo(){document.getElementById("tokInfo").textContent=getTok()?"✓ Token guardado en esta computadora: al cargar reportes se publican solos.":"Sin token: los reportes que cargues aquí solo se verán en esta computadora.";}
+// solo pasillos A00–A99 para que el archivo sea pequeño
+const slim=d=>d&&{file:d.file,at:d.at,rows:d.rows,espSig:d.espSig||null,...(d.esp?{esp:d.esp}:{}),espOcup:d.espOcup,espN:d.espN,pasillos:Object.fromEntries(Object.entries(d.pasillos).filter(([p])=>/^A\d{2}$/.test(p)))};
+
+async function ghRead(){
+  if(!GH.owner)return;
+  if(ghBusy)return;ghBusy=true;
+  try{
+    let j=null;
+    const r=await fetch(API()+`?ref=${GH.branch}&t=${Date.now()}`,{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"});
+    if(r.ok)j=await r.json();
+    else if(r.status!==404){const r2=await fetch(GH.path+"?t="+Date.now(),{cache:"no-store"});if(r2.ok)j=await r2.json();}
+    if(!j){ghMsg("Aún no hay datos publicados en GitHub. Carga los reportes con el token guardado.");return;}
+    let changed=false;
+    if(j.loc&&(!LOC||j.loc.at>LOC.at)){LOC={...j.loc,src:"GitHub"};store.set("cpp_loc",LOC);changed=true;}
+    if(j.ag&&(!AG||j.ag.at>AG.at)){AG={...j.ag,src:"GitHub"};store.set("cpp_ag",AG);changed=true;}
+    ghMsg(`GitHub revisado ${hhmm(new Date())} · publicado ${hhmm(j.pub)}`+(changed?" · datos actualizados":""),"okm");
+    if(changed){meta();const a=document.querySelector("nav button.active");if(a)showView(a.dataset.view);}
+  }catch(e){console.error(e);ghMsg("No se pudo leer GitHub: "+e.message,"err");}
+  finally{ghBusy=false;badge();}
+}
+async function ghPublish(){
+  const tok=getTok();if(!tok||!GH.owner)return;
+  if(!LOC&&!AG)return;
+  ghMsg("Publicando en GitHub…");
+  try{
+    const H={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"};
+    let sha;const g=await fetch(API()+`?ref=${GH.branch}&t=${Date.now()}`,{headers:H,cache:"no-store"});
+    if(g.ok)sha=(await g.json()).sha;else if(g.status===401)throw new Error("token inválido o vencido");
+    const body=JSON.stringify({pub:new Date().toISOString(),loc:slim(LOC),ag:slim(AG)});
+    const b64=btoa(unescape(encodeURIComponent(body)));
+    const r=await fetch(API(),{method:"PUT",headers:H,body:JSON.stringify({message:"Actualiza resumen: "+(AG?.file||LOC?.file||""),content:b64,branch:GH.branch,...(sha?{sha}:{})})});
+    if(!r.ok){const t=await r.json().catch(()=>({}));
+      throw new Error(r.status===401?"token inválido o vencido":r.status===403||r.status===404?"el token no tiene permiso de escritura en "+GH.owner+"/"+GH.repo:(t.message||r.status));}
+    ghMsg(`✓ Publicado en GitHub ${hhmm(new Date())} · La TV lo tomará en máximo ${GH.refreshMin} min.`,"okm");
+  }catch(e){console.error(e);ghMsg("No se pudo publicar: "+e.message,"err");}
+}
+// publica después de procesar (espera un momento por si se cargan los dos archivos seguidos)
+const _pf=processFile;
+let enProceso=0,pubPend=false;
+processFile=async(kind,file,extra)=>{enProceso++;clearTimeout(pubTimer);let ok=false;
+  try{ok=await _pf(kind,file,extra);}finally{enProceso--;}
+  badge();if(ok)pubPend=true;
+  if(pubPend&&getTok()&&enProceso===0){pubTimer=setTimeout(()=>{if(enProceso===0){pubPend=false;ghPublish();}},1500);}
+  return ok;};
+
+document.getElementById("btnTokSave").onclick=()=>{const v=document.getElementById("ghTok").value.trim();if(!v)return;
+  try{localStorage.setItem("cpp_tok",v);}catch(e){}document.getElementById("ghTok").value="";tokInfo();};
+document.getElementById("btnTokDel").onclick=()=>{try{localStorage.removeItem("cpp_tok");}catch(e){}tokInfo();};
+document.getElementById("btnPub").onclick=()=>{if(!getTok()){ghMsg("Primero guarda el token.","err");return;}ghPublish();};
+document.getElementById("btnGh").onclick=()=>ghRead();
+document.getElementById("ghRepo").textContent=GH.owner?`${GH.owner}/${GH.repo}`:"(se detecta al abrir desde GitHub Pages)";
+tokInfo();badge();
+if(GH.owner){ghRead();setInterval(ghRead,GH.refreshMin*60000);}
+else ghMsg("Abre la página desde GitHub Pages para publicar o leer datos. Mientras, puedes usarla con carga manual.");
+
+// ---- ocupación (con regla de Bin especial)
+const occ=A=>A?(A.e??A.q??0):0;
+const occB=(A,b)=>A?(A.be?(A.be[b]||0):(A.bahias[b]||0)):0;
+function espWarn(){
+  if(!LOC||!AG||!LOC.espSig||AG.espSig===LOC.espSig)return "";
+  return `<div class="card" style="border-color:var(--warn);background:var(--warnbg);margin-bottom:12px;font-size:14px">⚠ La regla de <b>Bin especial</b> no está aplicada a los datos actuales (el reporte se cargó antes que este LOCATIONS). Vuelve a cargar el AgingLocationsReport / ItemsByLocation.</div>`;
+}
+// ---- resumen
+const sortP=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
+function pctCell(p){
+  const l=lvl(p),w=p==null?0:Math.min(p,1)*100;
+  return `<div class="pct"><span class="tag ${l}">${pctTxt(p)}</span><span class="bar"><i style="width:${w}%;background:${COL[l]}"></i></span></div>`;
+}
+function render(){
+  const box=document.getElementById("resumenBody");
+  if(!LOC||!AG){
+    const falta=[!LOC&&"LOCATIONS",!AG&&"AgingLocationsReport / ItemsByLocation"].filter(Boolean).join(" y ");
+    box.innerHTML=`<div class="card empty">Falta cargar ${falta}.<br><button class="btn" onclick="showView('carga')">Ir a carga de archivos</button></div>`;return;}
+  const ps=Object.keys(LOC.pasillos).filter(p=>/^A\d{2}$/.test(p)).sort(sortP);
+  let tc=0,tq=0,te=0,over=0;
+  const rows=ps.map(p=>{const c=LOC.pasillos[p].cap,q=AG.pasillos[p]?.q||0,e=occ(AG.pasillos[p]),pc=c?e/c:null;tc+=c;tq+=q;te+=e;if(pc!=null&&pc>=1)over++;
+    return `<tr class="click" data-p="${p}"><td><b>${p}</b></td><td>${fmt(c)}</td><td>${fmt(q)}</td><td>${pctCell(pc)}</td></tr>`;}).join("");
+  box.innerHTML=espWarn()+`
+   <div class="kpis">
+     <div class="kpi"><div class="l">Capacidad total</div><div class="v">${fmt(tc)}</div></div>
+     <div class="kpi"><div class="l">LPNs (unidades)</div><div class="v">${fmt(tq)}</div></div>
+     <div class="kpi"><div class="l">Ocupación total</div><div class="v" style="color:${COL[lvl(tc?te/tc:null)]}">${pctTxt(tc?te/tc:null)}</div></div>
+     <div class="kpi"><div class="l">Pasillos ≥ 100%</div><div class="v" style="color:${over?COL.bad:COL.ok}">${over} / ${ps.length}</div></div>
+   </div>
+   <div class="card">
+     <div class="toolbar">
+       <input id="q" placeholder="Buscar pasillo…">
+       <span class="info">Haz clic en un pasillo para ver sus bahías · Reporte: ${AG.file}${AG.espN?` · Bin especial con 1+ pieza = lleno (${fmt(AG.espOcup)} ocupados)`:""}</span>
+       <span class="legend"><span style="--c:var(--ok)">&lt; 70%</span><span style="--c:var(--warn)">70–80%</span><span style="--c:var(--bad)">&gt; 80%</span></span>
+     </div>
+     <table><thead><tr><th>Pasillo</th><th>Capacidad</th><th>LPNs</th><th>Capacidad al momento</th></tr></thead>
+       <tbody id="tb">${rows}</tbody>
+       <tfoot><tr><td>Total</td><td>${fmt(tc)}</td><td>${fmt(tq)}</td><td>${pctCell(tc?te/tc:null)}</td></tr></tfoot></table>
+   </div>`;
+  document.getElementById("tb").onclick=e=>{const tr=e.target.closest("tr[data-p]");if(tr)openPasillo(tr.dataset.p);};
+  document.getElementById("q").oninput=e=>{const v=e.target.value.trim().toUpperCase();
+    document.querySelectorAll("#tb tr").forEach(tr=>tr.style.display=!v||tr.dataset.p.includes(v)?"":"none");};
+}
+
+// ---- detalle por bahía
+function openPasillo(p){
+  const L=LOC.pasillos[p],A=AG.pasillos[p]||{q:0,bahias:{}};
+  const list=Object.keys(L.bahias).map(b=>{const c=L.bahias[b],q=A.bahias[b]||0,e=occB(A,b);return {b,c,q,p:c?e/c:null};});
+  const extra=Object.keys(A.bahias).filter(b=>!(b in L.bahias)).map(b=>({b,c:0,q:A.bahias[b],p:null}));
+  list.sort((x,y)=>(x.p??Infinity)-(y.p??Infinity)||sortP(x.b,y.b));
+  extra.sort((x,y)=>sortP(x.b,y.b));
+  const all=list.concat(extra);
+  const pc=L.cap?occ(A)/L.cap:null;
+  document.getElementById("mTitle").textContent="Pasillo "+p+" · Bahías";
+  document.getElementById("mKpis").innerHTML=`<span>Capacidad <b>${fmt(L.cap)}</b></span><span>LPNs <b>${fmt(A.q)}</b></span>
+    <span>Ocupación <b style="color:${COL[lvl(pc)]}">${pctTxt(pc)}</b></span><span>Bahías <b>${list.length}</b></span>
+    <span>Bahías ≥ 100% <b>${list.filter(x=>x.p!=null&&x.p>=1).length}</b></span>`;
+  document.getElementById("mTable").innerHTML=`<thead><tr><th>Bahía</th><th>Capacidad</th><th>LPNs</th><th>Capacidad al momento</th></tr></thead><tbody>${
+    all.map(x=>`<tr><td><b>${p}-${x.b}</b></td><td>${x.c?fmt(x.c):'<span class="na">—</span>'}</td><td>${fmt(x.q)}</td><td>${pctCell(x.p)}</td></tr>`).join("")}</tbody>`;
+  document.getElementById("mNote").textContent=extra.length?`Las últimas ${extra.length} bahía(s) tienen LPNs en el reporte pero no existen en LOCATIONS (sin capacidad registrada).`:"Ordenado de menor a mayor ocupación.";
+  document.getElementById("ov").classList.add("show");
+}
+const closeM=()=>document.getElementById("ov").classList.remove("show");
+document.getElementById("mClose").onclick=closeM;
+document.getElementById("ov").onclick=e=>{if(e.target.id==="ov")closeM();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM();});
+
+// ---- vista operativa (zonas, barras verticales)
+let FILT=store.get("cpp_filt")||{ok:true,warn:true,bad:true};
+// a..b = rango de pasillos (número). noPtw = siempre rojo (no se puede abastecer)
+const ZONAS=[
+  {z:"PROHIBIDO PTW",t:"NO HACER PTW",r:[[0,2]],noPtw:true,c1:"#000",f1:"#fff",c2:"#000",f2:"#fff",b:"#000"},
+  {z:"ZONE 01",t:"SAVAGE",r:[[3,9]],c1:"#ffccff",f1:"#000",c2:"#ff66ff",f2:"#000",b:"#ff66ff"},
+  {z:"ZONE 02",t:"YITTY / SCRUBS",r:[[10,11]],c1:"#e2efda",f1:"#000",c2:"#00b050",f2:"#000",b:"#00b050"},
+  {z:"ZONE 03",t:"MEN",r:[[12,18]],c1:"#fcd5b4",f1:"#000",c2:"#f8b07a",f2:"#000",b:"#f4914a"},
+  {z:"ZONE 04",t:"TRANSFER",r:[[19,24]],c1:"#bfbfbf",f1:"#000",c2:"#a6a6a6",f2:"#000",b:"#555"},
+  {z:"ZONE 05",t:"WOMEN",r:[[25,37]],c1:"#ffffcc",f1:"#000",c2:"#ffff00",f2:"#000",b:"#d00000"},
+  {z:"ZONE 06",t:"SUPER BIGS",r:[[38,39]],c1:"#c6dbf0",f1:"#000",c2:"#9bc2e6",f2:"#000",b:"#5b9bd5"},
+  {z:"PROHIBIDO PTW",t:"NO HACER PTW",r:[[40,99]],noPtw:true,c1:"#000",f1:"#fff",c2:"#000",f2:"#fff",b:"#000"},
+];
+const zonaDe=n=>ZONAS.find(z=>z.r.some(([a,b])=>n>=a&&n<=b));
+function renderOper(){
+  const box=document.getElementById("operBody");
+  if(!LOC||!AG){
+    const falta=[!LOC&&"LOCATIONS",!AG&&"AgingLocationsReport / ItemsByLocation"].filter(Boolean).join(" y ");
+    box.innerHTML=`<div class="card empty">Falta cargar ${falta}.<br><button class="btn" onclick="showView('carga')">Ir a carga de archivos</button></div>`;return;}
+  const all=Object.keys(LOC.pasillos).filter(p=>/^A\d{2}$/.test(p))
+    .map(p=>{const c=LOC.pasillos[p].cap,e=occ(AG.pasillos[p]),pc=c?e/c:null,n=+p.slice(1),z=zonaDe(n);
+      return {p,n,pc,z,l:z&&z.noPtw?"bad":lvl(pc)};})
+    .sort((a,b)=>sortP(a.p,b.p));
+  const cnt={ok:0,warn:0,bad:0};all.forEach(x=>{if(cnt[x.l]!=null)cnt[x.l]++;});
+  const opt=[["ok","&lt; 70%"],["warn","70–80%"],["bad","&gt; 80% / No hacer PTW"]];
+  box.innerHTML=espWarn()+`<h1 class="otitle">Pasillos con espacios para LPN Putaway</h1>
+   <div style="text-align:center;margin:-8px 0 12px;color:var(--muted);font-size:15px">Actualizado: ${hhmm([LOC.at,AG.at].sort().pop())}</div>
+   <div class="card" style="margin-bottom:14px;padding:10px 16px">
+     <div class="toolbar" style="margin:0">
+       <div class="chk">${opt.map(([k,t])=>`<label><input type="checkbox" data-k="${k}" ${FILT[k]?"checked":""}><span class="sq" style="background:${COL[k]}"></span>${t} <span class="n">(${cnt[k]})</span></label>`).join("")}</div>
+       <span class="info" style="margin-left:auto">Clic en un pasillo para ver sus bahías</span>
+     </div></div>
+   <div id="zchart"></div>`;
+  const apply=()=>{
+    const el=document.getElementById("zchart");
+    const html=ZONAS.map(z=>{
+      const vis=all.filter(x=>x.z===z&&FILT[x.l]);if(!vis.length)return "";
+      return `<div class="zone" style="flex:${vis.length} 1 0;--zb:${z.b}">
+        <div class="zh" style="background:${z.c1};color:${z.f1}">${z.z}</div>
+        <div class="zh" style="background:${z.c2};color:${z.f2}">${z.t}</div>
+        <div class="zcols">${vis.map(x=>{const h=x.pc==null?0:Math.min(x.pc,1)*100;
+          return `<div class="zc" data-p="${x.p}" title="${x.p}: ${pctTxt(x.pc)}">
+            <div class="zp">${x.p}</div>
+            <div class="zb"><i style="height:${h}%;background:${COL[x.l]}"></i></div>
+            <div class="zv" style="color:${x.l==="bad"?COL.bad:x.l==="warn"?"#9a6c00":"var(--ink)"}">${pctTxt(x.pc)}</div></div>`;}).join("")}</div></div>`;}).join("");
+    el.innerHTML=html?`<div class="zchart">${html}</div>`:`<div class="card zempty">Sin pasillos con los filtros seleccionados.</div>`;
+    const n=el.querySelectorAll(".zc").length||1, colW=el.clientWidth/n;
+    el.style.setProperty("--fs",Math.max(10,Math.min(28,Math.floor(colW*0.42)))+"px");
+    el.style.setProperty("--fv",Math.max(9,Math.min(26,Math.floor(colW*0.37)))+"px");
+    el.style.setProperty("--fh",Math.max(10,Math.min(22,Math.floor(colW*0.36)))+"px");
+    const top=el.getBoundingClientRect().top, zc=el.querySelector(".zchart");
+    const fixed=zc?zc.getBoundingClientRect().height-(el.querySelector(".zb")?.getBoundingClientRect().height||0):0;
+    el.style.setProperty("--bh",Math.max(220,window.innerHeight-top-fixed-16)+"px");
+  };
+  box.querySelectorAll(".chk input").forEach(i=>i.onchange=()=>{FILT[i.dataset.k]=i.checked;store.set("cpp_filt",FILT);apply();});
+  document.getElementById("zchart").onclick=e=>{const r=e.target.closest(".zc");if(r)openPasillo(r.dataset.p);};
+  apply();
+}
+window.addEventListener("resize",()=>{if(document.getElementById("v-operativa").classList.contains("active"))renderOper();});
+
+render();
 </script>
 </body>
 </html>
